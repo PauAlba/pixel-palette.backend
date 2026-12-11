@@ -27,6 +27,16 @@ export async function putTheme(userId: string, dto: UpsertThemeDto): Promise<IUs
     customCss: sanitized,
     backgroundPattern: dto.backgroundPattern,
     musicUrl: dto.musicUrl,
+    backgroundColor: dto.backgroundColor,
+    textColor: dto.textColor,
+    accentColor: dto.accentColor,
+    linkColor: dto.linkColor,
+    fontFamily: dto.fontFamily,
+    cardColor: dto.cardColor,
+    cardTextColor: dto.cardTextColor,
+    titleColor: dto.titleColor,
+    titleTextColor: dto.titleTextColor,
+    borderColor: dto.borderColor,
   };
 
   return upsertTheme(userId, input);

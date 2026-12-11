@@ -4,7 +4,9 @@ import cors from 'cors';
 import hpp from 'hpp';
 import rateLimit from 'express-rate-limit';
 import pinoHttp from 'pino-http';
-import { isPgHealthy, isMongoHealthy } from './config/db.js';
+import { randomUUID } from 'crypto';
+import { isPgHealthy, isMongoHealthy, pgPool } from './config/db.js';
+import { UserTheme } from './models/mongo/userTheme.model.js';
 import { env } from './config/env.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { profilesRouter } from './modules/profiles/profiles.routes.js';
@@ -14,9 +16,13 @@ import { commentsRouter } from './modules/comments/comments.routes.js';
 import { notificationsRouter } from './modules/notifications/notifications.routes.js';
 import { themesRouter } from './modules/themes/themes.routes.js';
 import { guestbookRouter } from './modules/guestbook/guestbook.routes.js';
+import { wallRouter } from './modules/wall/wall.routes.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
 
 export const app = express();
+
+// Render pone un proxy delante: sin esto todas las visitas parecen la misma IP y comparten el rate limit.
+app.set('trust proxy', 1);
 
 // ─── Security & parsing middlewares ──────────────────────────────────────────
 app.use(helmet());
@@ -44,11 +50,22 @@ app.use(express.urlencoded({ extended: true }));
 // ─── Request logger ───────────────────────────────────────────────────────────
 app.use(
   (pinoHttp as any)({
-    level: env.NODE_ENV === 'production' ? 'info' : 'debug',
+    level: process.env.VITEST === 'true' || env.NODE_ENV === 'test' ? 'silent' : env.NODE_ENV === 'production' ? 'info' : 'debug',
+    redact: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'req.body.password',
+      'body.password',
+      'password',
+      'token',
+      'accessToken',
+      'refreshToken'
+    ],
+    genReqId: function (req: Request) {
+      return req.headers['x-correlation-id'] || randomUUID();
+    },
     customProps: (req: Request) => {
       // Add userId to logs if available from auth middleware
-      // Note: req.user won't be available here globally unless auth middleware is run before
-      // but it will log after the response is sent.
       return req.user ? { userId: req.user.id } : {};
     },
   })
@@ -69,6 +86,17 @@ app.get('/api/health', async (_req: Request, res: Response) => {
   });
 });
 
+// ─── Keep-alive: lectura real en ambas bases (la usa el workflow diario de GitHub Actions) ──
+app.get('/api/keepalive', async (_req: Request, res: Response) => {
+  try {
+    await pgPool.query('SELECT 1 FROM profiles LIMIT 1');
+    await UserTheme.findOne().select('_id').lean();
+    res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+  } catch {
+    res.status(503).json({ status: 'error' });
+  }
+});
+
 // ─── API routes ───────────────────────────────────────────────────────────────
 app.use('/api/auth', authRouter);
 app.use('/api/profiles', profilesRouter);
@@ -78,6 +106,7 @@ app.use('/api/comments', commentsRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/themes', themesRouter);
 app.use('/api/guestbook', guestbookRouter);
+app.use('/api/wall', wallRouter);
 
 // ─── 404 handler ─────────────────────────────────────────────────────────────
 app.use((_req: Request, res: Response) => {

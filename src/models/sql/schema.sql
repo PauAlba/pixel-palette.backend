@@ -99,3 +99,17 @@ CREATE TABLE IF NOT EXISTS guestbook_entries (
 
 CREATE INDEX IF NOT EXISTS idx_guestbook_profile_id ON guestbook_entries (profile_id);
 CREATE INDEX IF NOT EXISTS idx_guestbook_author_id  ON guestbook_entries (author_id);
+
+-- ─── wall_posts (muro público) ─────────────────────────────────────
+-- Ver también migrations/002_wall_posts.sql
+CREATE TABLE IF NOT EXISTS wall_posts (
+  id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  author_id  UUID        REFERENCES profiles (id) ON DELETE SET NULL,
+  nickname   VARCHAR(24) NOT NULL,
+  message    VARCHAR(200) NOT NULL DEFAULT '',
+  drawing    JSONB,
+  created_at TIMESTAMP   NOT NULL DEFAULT now(),
+  CONSTRAINT wall_posts_not_empty CHECK (message <> '' OR drawing IS NOT NULL)
+);
+
+CREATE INDEX IF NOT EXISTS idx_wall_posts_created_at ON wall_posts (created_at DESC);
