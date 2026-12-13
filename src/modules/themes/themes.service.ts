@@ -1,17 +1,13 @@
 import { AppError } from '../../utils/AppError.js';
 import { sanitizeCss } from '../../utils/sanitizeCss.js';
-import { findProfileById } from '../profiles/profiles.repository.js';
-import { findProfileIdByUsername } from '../followers/followers.repository.js';
+import { findProfileById, findProfileWithCountsByUsername } from '../profiles/profiles.repository.js';
 import { findThemeByUserId, upsertTheme, type UpsertThemeInput } from './themes.repository.js';
 import { type IUserTheme } from '../../models/mongo/userTheme.model.js';
 import { type UpsertThemeDto } from './themes.validator.js';
 
 export async function getThemeByUsername(username: string): Promise<IUserTheme | null> {
-  const profileId = await findProfileIdByUsername(username);
-  if (!profileId) throw new AppError('Profile not found', 404);
-
-  // Find profile to get user_id for MongoDB lookup
-  const profile = await findProfileById(profileId);
+  // Los temas se guardan en MongoDB con el id del usuario (users.id), no con el id del perfil.
+  const profile = await findProfileWithCountsByUsername(username);
   if (!profile) throw new AppError('Profile not found', 404);
 
   return findThemeByUserId(profile.user_id);
