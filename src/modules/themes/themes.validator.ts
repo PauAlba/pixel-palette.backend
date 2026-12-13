@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { httpsUrl } from '../../utils/httpsUrl.js';
 import { BACKGROUND_PATTERNS, FONT_FAMILIES } from '../../models/mongo/userTheme.model.js';
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Invalid color');
@@ -6,12 +7,7 @@ const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Invalid color');
 export const upsertThemeSchema = z.object({
   customCss: z.string().max(10000).default(''),
   backgroundPattern: z.enum(BACKGROUND_PATTERNS).default('none'),
-  musicUrl: z
-    .string()
-    .url('Invalid URL')
-    .refine((u) => /^https?:\/\//i.test(u), 'URL must start with http:// or https://')
-    .or(z.literal(''))
-    .default(''),
+  musicUrl: httpsUrl.or(z.literal('')).default(''),
   backgroundColor: hexColor.or(z.literal('')).default(''),
   textColor: hexColor.or(z.literal('')).default(''),
   accentColor: hexColor.or(z.literal('')).default(''),
