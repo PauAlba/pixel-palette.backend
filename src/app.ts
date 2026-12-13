@@ -17,6 +17,7 @@ import { notificationsRouter } from './modules/notifications/notifications.route
 import { themesRouter } from './modules/themes/themes.routes.js';
 import { guestbookRouter } from './modules/guestbook/guestbook.routes.js';
 import { wallRouter } from './modules/wall/wall.routes.js';
+import { uploadsRouter } from './modules/uploads/uploads.routes.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
 
 export const app = express();
@@ -107,6 +108,7 @@ app.use('/api/notifications', notificationsRouter);
 app.use('/api/themes', themesRouter);
 app.use('/api/guestbook', guestbookRouter);
 app.use('/api/wall', wallRouter);
+app.use('/api/uploads', uploadsRouter);
 
 // ─── 404 handler ─────────────────────────────────────────────────────────────
 app.use((_req: Request, res: Response) => {
