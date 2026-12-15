@@ -18,6 +18,7 @@ export const upsertThemeSchema = z.object({
   titleColor: hexColor.or(z.literal('')).default(''),
   titleTextColor: hexColor.or(z.literal('')).default(''),
   borderColor: hexColor.or(z.literal('')).default(''),
+  pageColor: hexColor.or(z.literal('')).default(''),
 });
 
 export type UpsertThemeDto = z.infer<typeof upsertThemeSchema>;

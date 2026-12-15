@@ -40,6 +40,7 @@ export interface IUserTheme extends Document {
   titleColor: string;
   titleTextColor: string;
   borderColor: string;
+  pageColor: string;
   updatedAt: Date;
 }
 
@@ -63,6 +64,7 @@ const userThemeSchema = new Schema<IUserTheme>(
     titleColor: { type: String, default: '' },
     titleTextColor: { type: String, default: '' },
     borderColor: { type: String, default: '' },
+    pageColor: { type: String, default: '' },
     updatedAt: { type: Date, default: Date.now },
   },
   { timestamps: false, versionKey: false },

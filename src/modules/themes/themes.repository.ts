@@ -14,6 +14,7 @@ export interface UpsertThemeInput {
   titleColor: string;
   titleTextColor: string;
   borderColor: string;
+  pageColor: string;
 }
 
 export async function findThemeByUserId(userId: string): Promise<IUserTheme | null> {
@@ -47,6 +48,7 @@ export async function upsertTheme(
         titleColor: input.titleColor,
         titleTextColor: input.titleTextColor,
         borderColor: input.borderColor,
+        pageColor: input.pageColor,
         updatedAt: new Date(),
       },
     },

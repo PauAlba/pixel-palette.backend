@@ -33,6 +33,7 @@ export async function putTheme(userId: string, dto: UpsertThemeDto): Promise<IUs
     titleColor: dto.titleColor,
     titleTextColor: dto.titleTextColor,
     borderColor: dto.borderColor,
+    pageColor: dto.pageColor,
   };
 
   return upsertTheme(userId, input);
