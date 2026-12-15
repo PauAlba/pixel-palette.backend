@@ -15,7 +15,17 @@ const transport =
 
 export const logger = pino(
   {
-    level: env.NODE_ENV === 'production' ? 'info' : 'debug',
+    level: process.env.VITEST === 'true' || env.NODE_ENV === 'test' ? 'silent' : env.NODE_ENV === 'production' ? 'info' : 'debug',
+    redact: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'req.body.password',
+      'body.password',
+      'password',
+      'token',
+      'accessToken',
+      'refreshToken'
+    ],
   },
   transport ? pino.transport(transport) : undefined,
 );

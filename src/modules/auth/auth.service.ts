@@ -1,6 +1,7 @@
 import { hashPassword, comparePassword } from '../../utils/hash.js';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../utils/jwt.js';
 import { AppError } from '../../utils/AppError.js';
+import { logger } from '../../config/logger.js';
 import {
   findUserByEmail,
   findUserById,
@@ -50,10 +51,16 @@ function toPublicProfile(p: ProfileRow): PublicProfile {
 
 export async function signup(dto: SignupDto): Promise<AuthResponse> {
   const existingEmail = await findUserByEmail(dto.email);
-  if (existingEmail) throw new AppError('Email already in use', 409);
+  if (existingEmail) {
+    logger.warn({ email: dto.email }, 'Signup attempt with existing email');
+    throw new AppError('Email already in use', 409);
+  }
 
   const existingUsername = await findProfileByUsername(dto.username);
-  if (existingUsername) throw new AppError('Username already taken', 409);
+  if (existingUsername) {
+    logger.warn({ username: dto.username }, 'Signup attempt with existing username');
+    throw new AppError('Username already taken', 409);
+  }
 
   const password_hash = await hashPassword(dto.password);
 
@@ -65,6 +72,8 @@ export async function signup(dto: SignupDto): Promise<AuthResponse> {
   });
 
   const payload = { sub: user.id, email: user.email, role: profile.role };
+  logger.info({ userId: user.id, email: user.email }, 'User successfully registered');
+  
   return {
     accessToken: signAccessToken(payload),
     refreshToken: signRefreshToken(payload),
@@ -74,15 +83,23 @@ export async function signup(dto: SignupDto): Promise<AuthResponse> {
 
 export async function login(dto: LoginDto): Promise<AuthResponse> {
   const user = await findUserByEmail(dto.email);
-  if (!user) throw new AppError('Invalid credentials', 401);
+  if (!user) {
+    logger.warn({ email: dto.email }, 'Failed login attempt: User not found');
+    throw new AppError('Invalid credentials', 401);
+  }
 
   const valid = await comparePassword(dto.password, user.password_hash);
-  if (!valid) throw new AppError('Invalid credentials', 401);
+  if (!valid) {
+    logger.warn({ email: dto.email, userId: user.id }, 'Failed login attempt: Invalid password');
+    throw new AppError('Invalid credentials', 401);
+  }
 
   const profile = await findProfileByUserId(user.id);
   if (!profile) throw new AppError('Profile not found', 404);
 
   const payload = { sub: user.id, email: user.email, role: profile.role };
+  logger.info({ userId: user.id }, 'User successfully logged in');
+  
   return {
     accessToken: signAccessToken(payload),
     refreshToken: signRefreshToken(payload),

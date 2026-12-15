@@ -14,7 +14,7 @@ export const authRouter = Router();
 
 const authLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: 5, // Limit each IP to 5 requests per windowMs
+  max: process.env.NODE_ENV === 'development' ? 1000 : 5, // Aumentar límite en dev para que Cypress no falle
   message: { error: { message: 'Too many requests, please try again later.' } },
 });
 

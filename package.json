@@ -10,6 +10,10 @@
     "start": "node dist/server.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:load": "k6 run -e TYPE=load k6/performance.test.js",
+    "test:stress": "k6 run -e TYPE=stress k6/performance.test.js",
+    "test:spike": "k6 run -e TYPE=spike k6/performance.test.js",
+    "test:soak": "k6 run -e TYPE=soak k6/performance.test.js",
     "seed": "tsx src/scripts/seed.ts",
     "lint": "eslint src --ext .ts",
     "format": "prettier --write src"
